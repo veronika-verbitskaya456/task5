@@ -130,3 +130,32 @@ export const deleteSelectedUsers = async (req, res, next) => {
     next(error);
   }
 };
+
+export const deleteUnverifiedUsers = async (req, res, next) => {
+  try {
+    const plan = db.sql.public.User.delete()
+      .where((f, fns) => fns.eq(f.status, "unverified"))
+      .returning("id", "email")
+      .build();
+    const deleted = await db.query(plan);
+
+    let warning = null;
+    try {
+      await deleteUsersAuth0(deleted.map((user) => user.email));
+    } catch (error) {
+      console.error("Failed Auth0:", error.message);
+      warning = "Local records were deleted. Auth0 failed";
+    }
+
+    const selfDeleted = deleted.some((user) => user.id === req.currentUser.id);
+    if (selfDeleted) req.session?.destroy?.(() => {});
+
+    return res.json({
+      message: "Unverified users deleted",
+      warning,
+      redirect: selfDeleted ? "/loginPage.html" : null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

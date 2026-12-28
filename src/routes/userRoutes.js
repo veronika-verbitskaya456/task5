@@ -10,6 +10,7 @@ import {
 } from "../controllers/authController.js";
 import { getAllUsers, blockSelectedUsers,  unblockSelectedUsers, deleteSelectedUsers} from "../controllers/userController.js";
 import requireActiveUser from "../middlewares/authUserMiddleware.js";
+import { deleteUnverifiedUsers } from "../controllers/userController.js";
 
 const router = express.Router();
 
@@ -23,5 +24,6 @@ router.get("/", requireActiveUser, getAllUsers);
 router.patch('/block', blockSelectedUsers)
 router.patch("/unblock", unblockSelectedUsers)
 router.delete("/", deleteSelectedUsers)
+router.delete("/unverified", deleteUnverifiedUsers);
 
 export default router;

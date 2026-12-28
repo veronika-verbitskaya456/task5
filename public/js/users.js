@@ -10,6 +10,7 @@ const selectAllCheckbox = document.getElementById("selectAllCheckbox");
 const btnBlock = document.getElementById("btnBlock");
 const btnUnblock = document.getElementById("btnUnblock");
 const btnDelete = document.getElementById("btnDelete");
+const btnDeleteUnverified = document.getElementById("btnDeleteUnverified");
 const logoutBtn = document.getElementById("logoutBtn");
 const statusAlert = document.getElementById("statusAlert");
 const paginationInfo = document.getElementById("paginationInfo");
@@ -264,7 +265,7 @@ async function handleAction(url, method, body = null) {
     if (!data) {
       return;
     }
-    showStatus(data.message, "success");
+    showStatus(data.warning ? `${data.message} ${data.warning}` : data.message, data.warning ? "warning" : "success");
     await loadUsers(currentPage);
   } catch (error) {
     showStatus(error.message || "Operation failed", "danger");
@@ -339,6 +340,10 @@ btnDelete?.addEventListener("click", () => {
   handleAction("/api/users", "DELETE", {
     ids: Array.from(selectedIds),
   });
+});
+
+btnDeleteUnverified?.addEventListener("click", () => {
+  handleAction("/api/users/unverified", "DELETE");
 });
 
 logoutBtn?.addEventListener("click", async () => {

@@ -1,14 +1,33 @@
+.auth-card {
+  max-width: 400px;
+  width: 100%;
+}
+
+.custom-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
 .table th,
 .table td {
+  text-align: left;
   vertical-align: middle;
 }
 
-.checkbox-col {
+.table .checkbox-col {
   width: 42px;
+  min-width: 42px;
   text-align: center;
 }
 
-.auth-card {
-  max-width: 420px;
-  width: 100%;
+.table th {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.table td {
+  font-size: 0.9rem;
+}
+
+.toolbar .btn {
+  min-height: 32px;
 }

@@ -1,4 +1,5 @@
 export function errorHandler(err, req, res, next) {
+  console.error("SERVER ERROR:", err);
   if (err.code === "23505" || err.cause?.code === "23505") {
     return res.status(409).json({
       status: 409,
@@ -7,7 +8,7 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
-  if (err instanceof SyntaxError && (err.status === 400) && ("body" in err)) {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
     return res.status(400).json({
       status: 400,
       message: "Incorrect format of query",
@@ -21,9 +22,9 @@ export function errorHandler(err, req, res, next) {
   const responsePayload = {
     status: statusCode,
     message,
-  }
+  };
 
-  if(err.redirect) {
+  if (err.redirect) {
     responsePayload.redirect = err.redirect;
   }
 

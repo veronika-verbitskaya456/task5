@@ -1,4 +1,9 @@
-import { sendVerificationEmail } from "../services/emailService.js";
+import { db } from "../prisma/db.js";
+import {
+  registerAuth0,
+  loginAuth0,
+  sendPassResetAuth0,
+} from "../services/auth0Service.js";
 
 export const createUser = async (req, res, next) => {
   try {
@@ -11,19 +16,16 @@ export const createUser = async (req, res, next) => {
         isOperational: true,
       });
     }
-
     const newUser = await db.orm.public.User.create({
-      data: {
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        password: "auth0-managed-user",
-      },
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password: "auth0-managed-user",
     });
 
     try {
-      await registerInAuth0(name.trim(), email.trim().toLowerCase(), password);
+      await registerAuth0(name.trim(), email.trim().toLowerCase(), password);
     } catch (auth0Error) {
-      await db.orm.public.User.where((u) => u.id.eq(newUser.id)).delete();
+      await db.orm.public.User.where((u) => u.id.eq(newUser.id)).deleteFirst();
       return next(auth0Error);
     }
 
@@ -38,6 +40,7 @@ export const createUser = async (req, res, next) => {
 export const loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+
     if (!email?.trim() || !password) {
       return next({
         statusCode: 400,
@@ -45,12 +48,11 @@ export const loginUser = async (req, res, next) => {
         isOperational: true,
       });
     }
-
-    const user = await db.or.public.User.where((user) =>
-      user.email.eq(email.trim().toLowerCase()),
+    const dbUser = await db.orm.public.User.where((u) =>
+      u.email.eq(email.trim().toLowerCase()),
     ).first();
 
-    if (!user) {
+    if (!dbUser) {
       return next({
         statusCode: 401,
         message: "Invalid email or password",
@@ -58,7 +60,7 @@ export const loginUser = async (req, res, next) => {
       });
     }
 
-    if (user.status === "blocked") {
+    if (dbUser.status === "blocked") {
       return next({
         statusCode: 403,
         message: "Your account is blocked",
@@ -66,47 +68,51 @@ export const loginUser = async (req, res, next) => {
       });
     }
 
-    const oidcProfile = await loginInAuth0(normalizedEmail, password);
+    const auth0Profile = await loginAuth0(email.trim().toLowerCase(), password);
     const nextStatus =
-      dbUser.status === "unverified" && oidcProfile.email_verified
+      dbUser.status === "unverified" && auth0Profile.email_verified
         ? "active"
         : dbUser.status;
-
-    await db.orm.public.User.where((u) => u.id.eq(dbUser.id)).update({
-      data: {
-        status: nextStatus,
-        lastLoginAt: new Date(),
-      },
+    await db.orm.public.User.where((u) => u.id.eq(dbUser.id)).updateFirst({
+      status: nextStatus,
+      lastLogin: new Date(),
     });
-
     req.session.userId = dbUser.id;
-
     return res.json({
       message: "Login successful",
-      redirect: "public/index.html",
+      redirect: "/index.html",
     });
   } catch (error) {
     next(error);
   }
 };
 
-export const forgotPasswordQuery = async(req, res, next) => {
-  
-}
-
-export const logoutUser = async (req, res, next) => {
-  if (!req.session) {
+export const forgotPasswordQuery = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email?.trim()) {
+      return next({
+        statusCode: 400,
+        message: "Email is required",
+        isOperational: true,
+      });
+    }
+    await sendPassResetAuth0(email.trim().toLowerCase());
     return res.json({
-      message: "Logged out",
-      redirect: "/login",
+      message: "Password reset link has been sent",
     });
+  } catch (error) {
+    next(error);
   }
+};
 
+export const logoutUser = (req, res, next) => {
   req.session.destroy((err) => {
     if (err) {
       return next(err);
     }
-    return res.json({ message: "Logged out", redirect: "/login" });
+    res.clearCookie("connect.sid");
+    return res.json({ message: "Logged out", redirect: "/loginPage.html" });
   });
 };
 
@@ -124,15 +130,12 @@ export const verifyUser = async (req, res, next) => {
 
     await db.orm.public.User.where((user) =>
       user.id.eq(userId).and(user.status.eq("unverified")),
-    ).update({
-      data: {
-        status: "active",
-      },
+    ).updateFirst({
+      status: "active",
     });
 
-    return res.redirect("/login?verified=1");
+    return res.redirect("/loginPage.html?verified=1");
   } catch (error) {
     next(error);
   }
 };
-

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task5 Registration</title>
+    <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+    <script type="module" src="./js/auth.js"></script>
+  </head>
+  <body>
+    <section class="row g-0 min-vh-100 w-100 bg-white">
+      <div
+        class="col-12 col-lg-6 d-flex flex-column justify-content-between p-4 p-md-5"
+      >
+        <div class="d-flex w-100 justify-content-end align-items-center gap-2">
+          <p class="mb-0 text-muted small">Already have an account?</p>
+          <a
+            href="/loginPage.html"
+            class="btn btn-outline-secondary btn-sm registerButton"
+            >Sign In</a
+          >
+        </div>
+
+        <div class="auth-card mx-auto my-auto">
+          <h1 class="h4 fw-bold text-center mb-1">Create an account</h1>
+          <div id="authAlert" class="alert d-none" role="status"></div>
+          <form id="registerForm" novalidate>
+            <div class="mb-3">
+              <label for="name" class="form-label small fw-semibold"
+                >Your name:</label
+              >
+              <input
+                type="text"
+                name="name"
+                id="name"
+                class="form-control formInput"
+                required
+              />
+              <div class="invalid-feedback" id="nameError"></div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label small fw-semibold"
+                >Email address:</label
+              >
+              <input
+                type="email"
+                name="email"
+                id="email"
+                class="form-control formInput"
+                placeholder="youremail@example.com"
+                required
+              />
+              <div class="invalid-feedback" id="emailError"></div>
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label small fw-semibold"
+                >Password:</label
+              >
+              <input
+                type="password"
+                name="password"
+                id="password"
+                class="form-control formInput"
+                required
+              />
+              <div class="invalid-feedback" id="passwordError"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+              Register
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-none d-lg-flex">
+        <div class="w-100 custom-gradient"></div>
+      </div>
+    </section>
+  </body>
+</html>

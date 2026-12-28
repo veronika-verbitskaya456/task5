@@ -8,10 +8,10 @@ const PUBLIC_API_PATHS = new Set([
 ]);
 
 const PUBLIC_PAGES = new Set([
-  "public/loginPage.html",
-  "public/registerPage.html",
-  "public/forgotPasswordPage.html",
-  "public/resetPasswordPage.html",
+  "/loginPage.html",
+  "/registrationPage.html",
+  "/forgotPasswordPage.html",
+  "/resetPasswordPage.html",
 ]);
 
 export async function authChecking(req, res, next) {
@@ -37,10 +37,10 @@ export async function authChecking(req, res, next) {
           statusCode,
           message,
           isOperational: true,
-          redirect: "public/loginPage.html",
+          redirect: "/loginPage.html",
         });
       }
-      return res.redirect("public/loginPage.html");
+      return res.redirect("/loginPage.html");
     };
 
     if (!userId) {
@@ -52,7 +52,7 @@ export async function authChecking(req, res, next) {
     ).first();
 
     if (!user || user.status === "blocked") {
-      return denyAccess(403, "Account is blocked or not exist");
+      return access(403, "Account is blocked or not exist");
     }
 
     req.currentUser = user;

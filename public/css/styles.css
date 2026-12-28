@@ -1,0 +1,14 @@
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+.checkbox-col {
+  width: 42px;
+  text-align: center;
+}
+
+.auth-card {
+  max-width: 420px;
+  width: 100%;
+}

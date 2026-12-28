@@ -1,0 +1,22 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum Status {
+  unverified
+  active
+  blocked
+}
+
+model User {
+  id        Int                @id @default(autoincrement())
+  name      String
+  email     String             @unique(map: 'idx_user_email')
+  password  String
+  status    Status             @default(unverified)
+  lastLogin DateTime?          @default(now())
+  verificationToken String?
+}

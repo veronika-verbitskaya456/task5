@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task5 SignIn</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+  <script type="module" src="./js/auth.js"></script>
+</head>
+<body>
+  <section class="d-flex min-vh-100 px-3">
+    <div class="card shadow-sm auth-card">
+      <p>Don't have an account?</p>
+      <a href="./registrationPage.html" class="registerButton">Register</a>
+    </div>
+    <div>
+      Login to your account
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="name">Your name:</label>
+          <input type="text" name="name" id="name" class="formInput" required>
+        </div>
+        <div>
+          <label for="email">Email address:</label>
+          <input type="email" name="email" id="email" class="formInput" required>
+        </div>
+        <div>
+          <label for="password">Password:</label>
+          <input type="password" name="password" id="password" required>
+        </div>
+        <a href="./forgotPasswordPage.html" class="link">Forgot password?</a>
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+      </form>
+    </div>
+    <div class="gradientCard"></div>
+  </section>
+</body>
+</html>

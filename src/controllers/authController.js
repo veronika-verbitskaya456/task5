@@ -67,14 +67,18 @@ export const loginUser = async (req, res, next) => {
         isOperational: true,
       });
     }
-
     const auth0Profile = await loginAuth0(email.trim().toLowerCase(), password);
+    const isVerifiedNow =
+      dbUser.isVerified || Boolean(auth0Profile.email_verified);
+
     const nextStatus =
-      dbUser.status === "unverified" && auth0Profile.email_verified
+      dbUser.status === "unverified" && isVerifiedNow
         ? "active"
         : dbUser.status;
+        
     await db.orm.public.User.where((u) => u.id.eq(dbUser.id)).updateFirst({
       status: nextStatus,
+      isVerified: isVerifiedNow,
       lastLogin: new Date(),
     });
     req.session.userId = dbUser.id;
@@ -127,6 +131,10 @@ export const verifyUser = async (req, res, next) => {
         isOperational: true,
       });
     }
+
+    await db.orm.public.User.where((u) => u.id.eq(userId)).updateFirst({
+      isVerified: true,
+    });
 
     await db.orm.public.User.where((user) =>
       user.id.eq(userId).and(user.status.eq("unverified")),

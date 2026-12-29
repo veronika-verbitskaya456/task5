@@ -48,6 +48,13 @@
                   "kind": "scalar"
                 }
               },
+              "isVerified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "lastLogin": {
                 "nullable": true,
                 "type": {
@@ -102,6 +109,9 @@
                 "id": {
                   "column": "id"
                 },
+                "isVerified": {
+                  "column": "isVerified"
+                },
                 "lastLogin": {
                   "column": "lastLogin"
                 },
@@ -151,6 +161,15 @@
                   "default": {
                     "expression": "autoincrement()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "isVerified": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -229,7 +248,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "72bfd73521158b41cf6ac55f8294e57c38af702cbadcb811ed48122ff45388dd"
+    "storageHash": "4947ba45e67810b00359b177241b389cf09a2dff02e5bd950327bd2789be8ca0"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

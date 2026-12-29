@@ -89,9 +89,21 @@ export const unblockSelectedUsers = async (req, res, next) => {
         isOperational: true,
       });
     }
-    await db.orm.public.User.where((u) => u.id.in(ids.map(Number))).updateAll({
-      status: "active",
-    });
+    const numericIds = ids.map(Number);
+    await db.orm.public.User
+      .where((u) => u.id.in(numericIds))
+      .where((u) => u.status.eq("blocked"))
+      .where((u) => u.isVerified.eq(true))
+      .updateAll({
+        status: "active",
+      });
+     await db.orm.public.User
+      .where((u) => u.id.in(numericIds))
+      .where((u) => u.status.eq("blocked"))
+      .where((u) => u.isVerified.eq(false))
+      .updateAll({
+        status: "unverified",
+      });
     return res.json({
       message: "Selected users have been unblocked",
     });

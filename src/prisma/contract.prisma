@@ -18,5 +18,6 @@ model User {
   password  String
   status    Status             @default(unverified)
   lastLogin DateTime?          @default(now())
+  isVerified Boolean   @default(false)
   verificationToken String?
 }

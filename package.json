@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/index.js",
-    "build": "tsc",
+    "build": "vite build",
     "preview": "vite preview",
-    "contract:emit": "prisma contract emit",
-    "server": "node dist/server.js"
+    "contract:emit": "prisma contract emit"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
@@ -16,8 +15,6 @@
     "@types/node": "^26.6.12",
     "nodemon": "^3.1.14",
     "prisma": "^8.0.1",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
     "vite": "^8.4.5"
   },
   "description": "",

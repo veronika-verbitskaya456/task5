@@ -7,7 +7,6 @@ export const getAllUsers = async (req, res, next) => {
     const limit = Math.max(1, Number.parseInt(req.query.limit, 10) || 20);
     const offset = (page - 1) * limit;
     const sortOrder = req.query.order === "asc" ? "asc" : "desc";
-
     const usersPlan = db.sql.public.User.select(
       "id",
       "name",
@@ -21,14 +20,14 @@ export const getAllUsers = async (req, res, next) => {
       .offset(offset)
       .build();
 
-    const countPlan = db.sql.public.User.select("id").build();
-
-    const [users, allIds] = await Promise.all([
+    const [users, aggResult] = await Promise.all([
       db.query(usersPlan),
-      db.query(countPlan),
+      db.orm.public.User.aggregate((a) => ({
+        total: a.count(),
+      })),
     ]);
 
-    const totalCount = allIds.length;
+    const totalCount = Number(aggResult.total ?? 0);
 
     return res.json({
       currentUser: {
@@ -90,15 +89,13 @@ export const unblockSelectedUsers = async (req, res, next) => {
       });
     }
     const numericIds = ids.map(Number);
-    await db.orm.public.User
-      .where((u) => u.id.in(numericIds))
+    await db.orm.public.User.where((u) => u.id.in(numericIds))
       .where((u) => u.status.eq("blocked"))
       .where((u) => u.isVerified.eq(true))
       .updateAll({
         status: "active",
       });
-     await db.orm.public.User
-      .where((u) => u.id.in(numericIds))
+    await db.orm.public.User.where((u) => u.id.in(numericIds))
       .where((u) => u.status.eq("blocked"))
       .where((u) => u.isVerified.eq(false))
       .updateAll({

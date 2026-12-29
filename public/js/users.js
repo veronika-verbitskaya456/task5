@@ -26,7 +26,7 @@ function initTooltips(container = document) {
     if (existing) {
       existing.dispose();
     }
-    new bootstrap.Tooltip(el, { animation: false });
+    new bootstrap.Tooltip(el, { animation: false, trigger: "hover focus" });
   });
 }
 
@@ -233,7 +233,9 @@ function renderPagination({ page, limit: pageLimit, totalCount, totalPages }) {
 
 async function loadUsers(page = 1) {
   try {
-    const data = await apiRequest(`/api/users?page=${page}&limit=${limit}&order=${sortOrder}`);
+    const data = await apiRequest(
+      `/api/users?page=${page}&limit=${limit}&order=${sortOrder}`,
+    );
     if (!data) {
       return;
     }
@@ -265,7 +267,10 @@ async function handleAction(url, method, body = null) {
     if (!data) {
       return;
     }
-    showStatus(data.warning ? `${data.message} ${data.warning}` : data.message, data.warning ? "warning" : "success");
+    showStatus(
+      data.warning ? `${data.message} ${data.warning}` : data.message,
+      data.warning ? "warning" : "success",
+    );
     await loadUsers(currentPage);
   } catch (error) {
     showStatus(error.message || "Operation failed", "danger");
@@ -318,7 +323,10 @@ if (selectAllCheckbox) {
 
 sortLastLogin?.addEventListener("click", () => {
   sortOrder = sortOrder === "desc" ? "asc" : "desc";
-  lastLoginHeader.setAttribute("aria-sort", sortOrder === "asc" ? "ascending" : "descending");
+  lastLoginHeader.setAttribute(
+    "aria-sort",
+    sortOrder === "asc" ? "ascending" : "descending",
+  );
   sortLastLoginIcon.classList.toggle("bi-arrow-up", sortOrder === "asc");
   sortLastLoginIcon.classList.toggle("bi-arrow-down", sortOrder === "desc");
   loadUsers(1);

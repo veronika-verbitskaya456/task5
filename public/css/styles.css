@@ -1,3 +1,9 @@
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 .auth-card {
   max-width: 400px;
   width: 100%;
@@ -11,6 +17,8 @@
 .table td {
   text-align: left;
   vertical-align: middle;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .table .checkbox-col {
@@ -30,4 +38,21 @@
 
 .toolbar .btn {
   min-height: 32px;
+}
+
+.form-check-input {
+  width: 1.15em;
+  height: 1.15em;
+  cursor: pointer;
+}
+
+@media (max-width: 576px) {
+  .toolbar .btn {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
 }
